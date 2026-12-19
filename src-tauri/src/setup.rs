@@ -201,7 +201,7 @@ fn family() -> Family {
 /// dkms, un compilador y las cabeceras del kernel en ejecución
 fn ensure_build_deps() -> Result<(), String> {
     let release =
-    output("uname", &["-r"]).ok_or_else(|| "no se pudo leer la versión del kernel".to_string())?;
+    output("uname", &["-r"]).ok_or_else(|| "could not read the kernel version".to_string())?;
 
     let headers_dir = format!("/lib/modules/{release}/build");
 
@@ -211,14 +211,14 @@ fn ensure_build_deps() -> Result<(), String> {
         return Ok(());
     }
 
-    say("..", "Instalando dependencias para compilar el módulo (dkms, compilador y cabeceras del kernel)");
+    say("..", "Installing build dependencies for the module (dkms, compiler and kernel headers)");
 
     let ok = match family() {
         Family::Arch => {
             // El paquete de cabeceras se llama <pkgbase del kernel>-headers
             let pkgbase = fs::read_to_string(format!("/usr/lib/modules/{release}/pkgbase"))
             .map(|s| s.trim().to_string())
-            .map_err(|_| "no se pudo identificar el paquete del kernel (pkgbase)".to_string())?;
+            .map_err(|_| "could not identify the kernel package (pkgbase)".to_string())?;
 
             let headers = format!("{pkgbase}-headers");
 
@@ -245,18 +245,18 @@ fn ensure_build_deps() -> Result<(), String> {
 
         Family::Other => {
             return Err(
-                "distribución no reconocida: instala a mano dkms, un compilador, make y las cabeceras de tu kernel, y vuelve a ejecutar la instalación".to_string(),
+                "unrecognized distribution: install dkms, a compiler, make and your kernel headers manually, then rerun the installation".to_string(),
             );
         }
     };
 
     if !ok {
-        return Err("no se pudieron instalar las dependencias".to_string());
+        return Err("could not install dependencies".to_string());
     }
 
     if !Path::new(&headers_dir).exists() {
         return Err(format!(
-            "siguen sin estar las cabeceras del kernel ({headers_dir}): instala las de tu kernel concreto"
+            "kernel headers are still missing ({headers_dir}): install the ones for your specific kernel"
         ));
     }
 
@@ -287,7 +287,7 @@ fn extract_source() -> Result<String, String> {
     let _ = fs::remove_file(&tmp);
 
     if !ok {
-        return Err("no se pudieron descomprimir las fuentes de ryzen_smu".to_string());
+        return Err("could not extract ryzen_smu sources".to_string());
     }
 
     top.filter(|d| {
@@ -295,14 +295,14 @@ fn extract_source() -> Result<String, String> {
         && d.contains('-')
         && d.chars().all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))
     })
-    .ok_or_else(|| "el paquete de fuentes de ryzen_smu tiene un formato inesperado".to_string())
+    .ok_or_else(|| "ryzen_smu source package has an unexpected format".to_string())
 }
 
 fn install_ryzen_smu() -> Result<(), String> {
     let loaded = || Path::new(SMU_DIR).exists();
 
     if loaded() {
-        say("ok", "ryzen_smu ya está cargado: no se toca");
+        say("ok", "ryzen_smu is already loaded: leaving it untouched");
         return Ok(());
     }
 
@@ -310,15 +310,15 @@ fn install_ryzen_smu() -> Result<(), String> {
     let _ = run("modprobe", &["ryzen_smu"]);
 
     if loaded() {
-        say("ok", "ryzen_smu estaba instalado: cargado");
+        say("ok", "ryzen_smu was installed: loaded");
         return Ok(());
     }
 
     if let Some(state) = output("mokutil", &["--sb-state"]) {
         if state.to_lowercase().contains("enabled") {
             say(
-                "aviso",
-                "Secure Boot está activado: un módulo sin firmar no se cargará. Habrá que firmarlo (MOK) o desactivar Secure Boot.",
+                "warn",
+                "Secure Boot is enabled: an unsigned module will not load. You need to sign it (MOK) or disable Secure Boot.",
             );
         }
     }
@@ -330,16 +330,16 @@ fn install_ryzen_smu() -> Result<(), String> {
     // La carpeta se llama <módulo>-<versión>
     let (name, version) = dir
     .split_once('-')
-    .ok_or_else(|| "nombre de carpeta de fuentes inesperado".to_string())?;
+    .ok_or_else(|| "unexpected source folder name".to_string())?;
 
-    say("..", &format!("Instalando {name} {version} con DKMS (puede tardar un minuto)"));
+    say("..", &format!("Installing {name} {version} with DKMS (may take a minute)"));
 
     // Si ya estaba añadido, dkms da error: no importa
     let _ = run("dkms", &["add", "-m", name, "-v", version]);
 
     if !run("dkms", &["install", "-m", name, "-v", version]) {
         return Err(
-            "DKMS no pudo compilar o instalar ryzen_smu (mira la salida de arriba)".to_string(),
+            "DKMS could not build or install ryzen_smu (see the output above)".to_string(),
         );
     }
 
@@ -347,12 +347,12 @@ fn install_ryzen_smu() -> Result<(), String> {
 
     if !run("modprobe", &["ryzen_smu"]) {
         return Err(
-            "ryzen_smu se instaló pero no se pudo cargar (¿Secure Boot o el modo lockdown del kernel?)"
+            "ryzen_smu was installed but could not be loaded (Secure Boot or kernel lockdown mode?)"
             .to_string(),
         );
     }
 
-    say("ok", "ryzen_smu instalado y cargado");
+    say("ok", "ryzen_smu installed and loaded");
 
     Ok(())
 }
@@ -372,9 +372,9 @@ fn install_service() -> Result<(), String> {
     say(
         if helper || script || unit || modules { "ok" } else { "ok" },
             if helper || script || unit || modules {
-                "Ayudante y servicio instalados o actualizados"
+                "Helper and service installed or updated"
             } else {
-                "Ayudante y servicio al día: sin cambios"
+                "Helper and service up to date: no changes"
             },
     );
 
@@ -382,7 +382,7 @@ fn install_service() -> Result<(), String> {
     let _ = run("modprobe", &["-a", "jc42", "ee1004"]);
 
     if !has_systemd() {
-        say("aviso", "No se detecta systemd: el volcado de timings al arrancar no se configura.");
+        say("warn", "systemd not detected: boot-time timing dump is not configured.");
         return Ok(());
     }
 
@@ -411,7 +411,7 @@ fn install_service() -> Result<(), String> {
 
 fn install_dmi_rule() -> Result<(), String> {
     let Some(uid) = invoking_uid() else {
-        say("aviso", "No se pudo saber qué usuario lanzó la instalación: no se da permiso a la tabla DMI (los canales de la RAM saldrán sin datos).");
+        say("warn", "Could not determine which user launched the installation: DMI table access is not granted (RAM channels will show no data).");
         return Ok(());
     };
 
@@ -420,7 +420,7 @@ fn install_dmi_rule() -> Result<(), String> {
     });
 
     let Some(group) = group else {
-        say("aviso", "No se pudo obtener el grupo del usuario: no se da permiso a la tabla DMI.");
+        say("warn", "Could not determine the user group: DMI table access is not granted.");
         return Ok(());
     };
 
@@ -431,7 +431,7 @@ fn install_dmi_rule() -> Result<(), String> {
     // Se aplica siempre: sysfs olvida los permisos al reiniciar
     let _ = run("systemd-tmpfiles", &["--create", TMPFILES_PATH]);
 
-    say("ok", &format!("Tabla DMI legible para el grupo {group}"));
+    say("ok", &format!("DMI table readable for group {group}"));
 
     Ok(())
 }
@@ -443,14 +443,14 @@ fn install_dmi_rule() -> Result<(), String> {
 fn remove_legacy() {
     for path in LEGACY {
         if Path::new(path).exists() && fs::remove_file(path).is_ok() {
-            say("ok", &format!("Retirado el fichero de la instalación manual anterior: {path}"));
+            say("ok", &format!("Removed legacy manual-install file: {path}"));
         }
     }
 }
 
 pub fn run_as_root() -> i32 {
     if !is_root() {
-        eprintln!("[error] --setup debe ejecutarse como root (pkexec o sudo)");
+        eprintln!("[error] --setup must be run as root (pkexec or sudo)");
         return 1;
     }
 
@@ -458,7 +458,7 @@ pub fn run_as_root() -> i32 {
         .unwrap_or_default()
         .contains("AuthenticAMD")
         {
-            say("aviso", "No es un procesador AMD: no hay nada que instalar.");
+            say("warn", "Not an AMD processor: nothing to install.");
             return 0;
         }
 
@@ -466,8 +466,8 @@ pub fn run_as_root() -> i32 {
 
     let steps: [(&str, fn() -> Result<(), String>); 3] = [
         ("ryzen_smu", install_ryzen_smu),
-        ("servicio de timings", install_service),
-        ("permiso de la tabla DMI", install_dmi_rule),
+        ("timing service", install_service),
+        ("DMI table permission", install_dmi_rule),
     ];
 
     let mut failed = false;
@@ -480,17 +480,17 @@ pub fn run_as_root() -> i32 {
     }
 
     if failed {
-        eprintln!("[error] La instalación terminó con errores.");
+        eprintln!("[error] Installation finished with errors.");
         1
     } else {
-        say("ok", "Instalación completa. Reinicia la app y pulsa «Releer» en los timings.");
+        say("ok", "Installation complete. Restart the app and click \"Reload\" in the timings panel.");
         0
     }
 }
 
 pub fn uninstall_as_root() -> i32 {
     if !is_root() {
-        eprintln!("[error] --uninstall debe ejecutarse como root (pkexec o sudo)");
+        eprintln!("[error] --uninstall must be run as root (pkexec or sudo)");
         return 1;
     }
 
@@ -500,7 +500,7 @@ pub fn uninstall_as_root() -> i32 {
 
     for path in [UNIT_PATH, SCRIPT_PATH, HELPER_PATH, MODULES_PATH, TMPFILES_PATH] {
         if fs::remove_file(path).is_ok() {
-            say("ok", &format!("Eliminado {path}"));
+            say("ok", &format!("Removed {path}"));
         }
     }
 
@@ -512,7 +512,7 @@ pub fn uninstall_as_root() -> i32 {
 
     say(
         "ok",
-        "ryzen_smu no se desinstala, porque puede usarlo otro programa. Para quitarlo: dkms remove ryzen_smu/<versión> --all",
+        "ryzen_smu is not uninstalled because other programs may use it. To remove it: dkms remove ryzen_smu/<version> --all",
     );
 
     0
@@ -543,17 +543,17 @@ pub fn get_setup_status() -> Vec<SetupItem> {
     vec![
         item(
             "ryzen_smu",
-             "Módulo del kernel ryzen_smu",
+             "ryzen_smu kernel module",
              Path::new(SMU_DIR).exists(),
         ),
         item(
             "service",
-             "Servicio de timings de memoria (instalado y al día)",
+             "Memory timing service (installed and up to date)",
              helper_current && Path::new(UNIT_PATH).exists(),
         ),
         item(
             "dmi",
-             "Permiso de lectura de la tabla DMI (canales de la RAM)",
+             "DMI table read permission (RAM channels)",
              File::open(DMI_TABLE).is_ok(),
         ),
     ]
@@ -567,7 +567,7 @@ pub async fn run_setup() -> Result<String, String> {
         let exe: PathBuf = std::env::var_os("APPIMAGE")
         .map(PathBuf::from)
         .or_else(|| std::env::current_exe().ok())
-        .ok_or_else(|| "no se pudo localizar el ejecutable".to_string())?;
+        .ok_or_else(|| "could not locate the executable".to_string())?;
 
         // Como AppImage solo se eleva a root un fichero de root y no escribible por otros:
         // si no, cualquier programa del usuario podría sustituirlo y obtener root.
@@ -578,7 +578,7 @@ pub async fn run_setup() -> Result<String, String> {
 
             if meta.uid() != 0 || meta.mode() & 0o022 != 0 {
                 return Err(
-                    "Por seguridad, la instalación solo se lanza desde la app instalada en el sistema (/opt/silicon-twin). Instálala con packaging/install.sh y ábrela desde el menú.".to_string(),
+                    "For security, installation is only launched from the system-installed app (/opt/silicon-twin). Install it with packaging/install.sh and open it from the menu.".to_string(),
                 );
             }
         }
@@ -587,7 +587,7 @@ pub async fn run_setup() -> Result<String, String> {
         .arg(&exe)
         .arg("--setup")
         .output()
-        .map_err(|e| format!("no se pudo ejecutar pkexec: {e}"))?;
+        .map_err(|e| format!("could not run pkexec: {e}"))?;
 
         let text = format!(
             "{}{}",

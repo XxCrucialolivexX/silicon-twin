@@ -251,13 +251,13 @@ loader.load(
     temperatureLabels.attach(placa);
     requestLabelRender();
 
-    console.log("Placa cargada correctamente.");
+    console.log("Board loaded successfully.");
   },
 
   undefined,
 
   (error) => {
-    console.error("Error cargando placa.glb:", error);
+    console.error("Error loading placa.glb:", error);
   }
 );
 
@@ -383,7 +383,7 @@ async function getComponentModel(
     wrapper.updateMatrixWorld(true);
 
     console.log(
-      `Modelo ${component}.glb cargado correctamente.`
+      `Model ${component}.glb loaded successfully.`
     );
 
     return wrapper;
@@ -456,7 +456,7 @@ async function enterComponent(component: string) {
   if (componentMode) return;
   if (!placa) return;
 
-  console.log(`Abriendo componente: ${component.toUpperCase()}`);
+  console.log(`Opening component: ${component.toUpperCase()}`);
 
   selectedComponent = component;
   componentMode = true;
@@ -502,13 +502,13 @@ async function enterComponent(component: string) {
     requestLabelRender();
 
     console.log(
-      `Vista individual de ${component.toUpperCase()} activa.`
+      `Individual ${component.toUpperCase()} view active.`
     );
 
   } catch (error) {
 
     console.error(
-      `Error cargando ${component}.glb:`,
+      `Error loading ${component}.glb:`,
       error
     );
 
@@ -549,7 +549,7 @@ function enterPart(part: string) {
   config.view.setFocus(part);
   requestLabelRender();
 
-  console.log(`Zoom a ${part}.`);
+  console.log(`Zoom to ${part}.`);
 }
 
 function exitPart() {
@@ -566,7 +566,7 @@ function exitPart() {
   PART_VIEWS[selectedComponent]?.view.setFocus(null);
   requestLabelRender();
 
-  console.log("Vuelta a la vista del componente.");
+  console.log("Back to the component view.");
 }
 
 // ======================================================
@@ -577,7 +577,7 @@ function returnToBoard() {
 
   if (!componentMode) return;
 
-  console.log("Regresando a la placa base...");
+  console.log("Returning to the board...");
 
   // Invalidar cargas pendientes
   loadToken++;
@@ -616,7 +616,7 @@ function returnToBoard() {
 
   requestLabelRender();
 
-  console.log("Placa base restaurada.");
+  console.log("Board restored.");
 }
 
 /// Clic derecho: sube un nivel (pieza -> componente -> placa)
@@ -643,7 +643,7 @@ function selectComponent(component: string | null) {
       returnToBoard();
     } else {
       selectedComponent = null;
-      console.log("Ningún componente seleccionado.");
+      console.log("No component selected.");
     }
 
     return;
@@ -787,7 +787,7 @@ function calibrate(now: number) {
   calibrated = true;
 
   console.log(
-    `Refresco medido: ${refreshHz.toFixed(0)} Hz; se renderiza 1 de cada ${tickSkip} ticks.`
+    `Measured refresh: ${refreshHz.toFixed(0)} Hz; rendering 1 of every ${tickSkip} ticks.`
   );
 }
 
@@ -945,4 +945,4 @@ window.addEventListener("resize", () => {
   controls,
 };
 
-console.log("Monitor 3D iniciado correctamente.");
+console.log("3D monitor started successfully.");

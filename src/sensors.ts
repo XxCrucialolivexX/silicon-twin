@@ -126,7 +126,7 @@ export async function startSensors(): Promise<void> {
 
     if (!("__TAURI_INTERNALS__" in window)) {
         console.warn(
-            "Sensores desactivados: la app no se está ejecutando dentro de Tauri."
+            "Sensors disabled: the app is not running inside Tauri."
         );
         return;
     }

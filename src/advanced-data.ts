@@ -64,7 +64,7 @@ export async function startAdvanced(): Promise<void> {
     started = true;
 
     if (!("__TAURI_INTERNALS__" in window)) {
-        console.warn("Datos avanzados desactivados: no se ejecuta dentro de Tauri.");
+        console.warn("Advanced data disabled: the app is not running inside Tauri.");
         return;
     }
 

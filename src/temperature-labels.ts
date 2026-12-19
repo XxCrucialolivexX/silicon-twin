@@ -11,6 +11,7 @@ import {
                 formatRate,
                     type ComponentStatus,
 } from "./sensors";
+import { onLanguageChange, t } from "./i18n";
 
 // Nombres exactos de los objetos dentro de placa.glb (sin la placa)
 const TARGETS = ["cpu", "gpu", "ram", "nvme"] as const;
@@ -35,26 +36,26 @@ function rowsFor(key: Target, status: ComponentStatus): HTMLDivElement[] {
         case "gpu": {
             const s = status[key];
             return [
-                makeRow("Temp", formatTemp(s.temp_c)),
-                makeRow("Uso", formatUsage(s.usage_pct)),
-                makeRow("Pot", formatPower(s.power_w)),
+                makeRow(t("Temp"), formatTemp(s.temp_c)),
+                makeRow(t("Usage"), formatUsage(s.usage_pct)),
+                makeRow(t("Power"), formatPower(s.power_w)),
             ];
         }
 
         case "ram": {
             const s = status.ram;
             return [
-                makeRow("Temp", formatTemp(s.temp_c)),
-                makeRow("Uso", formatUsage(s.usage_pct)),
+                makeRow(t("Temp"), formatTemp(s.temp_c)),
+                makeRow(t("Usage"), formatUsage(s.usage_pct)),
             ];
         }
 
         case "nvme": {
             const s = status.nvme;
             return [
-                makeRow("Temp", formatTemp(s.temp_c)),
-                makeRow("Lectura", formatRate(s.read_mbs)),
-                makeRow("Escritura", formatRate(s.write_mbs)),
+                makeRow(t("Temp"), formatTemp(s.temp_c)),
+                makeRow(t("Read"), formatRate(s.read_mbs)),
+                makeRow(t("Write"), formatRate(s.write_mbs)),
             ];
         }
     }
@@ -74,15 +75,25 @@ export function createTemperatureLabels(): TemperatureLabels {
 
     const labels = new Map<Target, CSS2DObject>();
     let root: THREE.Group | null = null;
+    let latest: ComponentStatus | null = null;
 
-    onStatus((status) => {
+    function paint() {
+        if (!latest) return;
+
         for (const key of TARGETS) {
             const label = labels.get(key);
             if (label) {
-                label.element.replaceChildren(...rowsFor(key, status));
+                label.element.replaceChildren(...rowsFor(key, latest));
             }
         }
+    }
+
+    onStatus((status) => {
+        latest = status;
+        paint();
     });
+
+    onLanguageChange(paint);
 
     return {
         attach(board) {
@@ -93,7 +104,7 @@ export function createTemperatureLabels(): TemperatureLabels {
                 const obj = board.getObjectByName(key);
 
                 if (!obj) {
-                    console.warn(`No encuentro el objeto "${key}" en placa.glb`);
+                    console.warn(`Could not find object "${key}" in placa.glb`);
                     continue;
                 }
 

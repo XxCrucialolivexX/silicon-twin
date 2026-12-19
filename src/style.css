@@ -24,3 +24,7 @@ html, body {
   will-change: transform;
   contain: layout paint style;
 }
+
+.language-select {
+  background: #000000 !important;
+}

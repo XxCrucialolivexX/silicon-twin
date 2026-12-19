@@ -1,6 +1,8 @@
 import { createAdvancedView } from "./advanced-view";
 import { createTimingsPanel } from "./timings-panel";
 import { createSetupBanner } from "./setup-banner";
+import { onLanguageChange, t } from "./i18n";
+import { createLanguageSelect } from "./language-menu";
 
 type Mode = "interactive" | "advanced";
 
@@ -57,11 +59,17 @@ function makeButton(label: string, target: Mode): HTMLButtonElement {
     return b;
 }
 
-const interactiveBtn = makeButton("Interactivo", "interactive");
-const advancedBtn = makeButton("Avanzado", "advanced");
+const interactiveBtn = makeButton(t("Interactive"), "interactive");
+const advancedBtn = makeButton(t("Advanced"), "advanced");
+const languageSelect = createLanguageSelect();
 
-bar.append(interactiveBtn, advancedBtn);
+bar.append(interactiveBtn, advancedBtn, languageSelect);
 document.body.appendChild(bar);
+
+onLanguageChange(() => {
+    interactiveBtn.textContent = t("Interactive");
+    advancedBtn.textContent = t("Advanced");
+});
 
 function setMode(next: Mode) {
     mode = next;

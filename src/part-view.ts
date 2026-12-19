@@ -18,6 +18,7 @@ import {
                                             effectiveVramMhz,
                                             type ComponentStatus,
 } from "./sensors";
+import { onLanguageChange, t } from "./i18n";
 
 // ======================================================
 // 1. FILAS DE TEXTO
@@ -187,6 +188,8 @@ function createPartView<P extends string>(
         fill();
     });
 
+    onLanguageChange(fill);
+
     function detach() {
         for (const { label } of labels.values()) {
             label.removeFromParent();
@@ -246,11 +249,11 @@ function createPartView<P extends string>(
                 labels.set(part, info);
             }
 
-            console.log(`Partes de ${config.name}:`, [...objects.keys()]);
+            console.log(`Parts of ${config.name}:`, [...objects.keys()]);
 
             for (const needed of config.expected) {
                 if (!objects.has(needed)) {
-                    console.warn(`No encuentro "${needed}" en el modelo de ${config.name}.`);
+                    console.warn(`Could not find "${needed}" in the ${config.name} model.`);
                 }
             }
 
@@ -338,19 +341,19 @@ function cpuSummary(part: CpuPart, s: ComponentStatus): HTMLElement[] {
         case "pcb":
             return [
                 makeRow("PCB", ""),
-                makeRow("Temp (Tctl)", formatTemp(s.cpu.temp_c)),
-                makeRow("Uso", formatUsage(s.cpu.usage_pct)),
-                makeRow("Potencia total", formatPower(s.cpu.power_w)),
+                makeRow(t("Temperature (Tctl)"), formatTemp(s.cpu.temp_c)),
+                makeRow(t("Usage"), formatUsage(s.cpu.usage_pct)),
+                makeRow(t("Total power"), formatPower(s.cpu.power_w)),
             ];
 
         case "iod":
             return [
                 makeRow("IOD", ""),
-                makeRow("VDDG IOD", formatVolt(iod.vddg_v)),
-                makeRow("Voltaje SoC", formatVolt(iod.soc_voltage_v)),
-                makeRow("Potencia SoC", formatPower(iod.soc_power_w)),
-                makeRow("FCLK", formatMhz(iod.fclk_mhz)),
-                makeRow("UCLK", formatMhz(iod.uclk_mhz)),
+                makeRow(t("VDDG IOD"), formatVolt(iod.vddg_v)),
+                makeRow(t("SoC voltage"), formatVolt(iod.soc_voltage_v)),
+                makeRow(t("SoC power"), formatPower(iod.soc_power_w)),
+                makeRow(t("FCLK"), formatMhz(iod.fclk_mhz)),
+                makeRow(t("UCLK"), formatMhz(iod.uclk_mhz)),
             ];
 
         case "ccd1":
@@ -358,13 +361,13 @@ function cpuSummary(part: CpuPart, s: ComponentStatus): HTMLElement[] {
                 makeRow("CCD 1", ""),
                 makeRow("Temp (Tccd1)", formatTemp(ccd.temp_c)),
                 makeRow("Vcore", formatVolt(ccd.vcore_v)),
-                makeRow("VDDG CCD", formatVolt(ccd.vddg_v)),
-                makeRow("Pot. núcleos", formatPower(ccd.core_power_w)),
-                makeRow("Reloj medio", formatGhz(ccd.avg_clock_mhz)),
+                makeRow(t("VDDG CCD"), formatVolt(ccd.vddg_v)),
+                makeRow(t("Core power"), formatPower(ccd.core_power_w)),
+                makeRow(t("Average clock"), formatGhz(ccd.avg_clock_mhz)),
             ];
 
         case "ccd2":
-            return [makeRow("CCD 2", "no existe (no es un Ryzen 9)")];
+            return [makeRow("CCD 2", t("does not exist (not a Ryzen 9)"))];
     }
 }
 
@@ -374,12 +377,12 @@ function cpuDetail(part: CpuPart, s: ComponentStatus): HTMLElement[] {
     if (part === "iod") {
         return [
             makeHeading("IOD"),
-            makeDetailRow("VDDG IOD", formatVolt(iod.vddg_v)),
-            makeDetailRow("Voltaje SoC", formatVolt(iod.soc_voltage_v)),
-            makeDetailRow("Potencia SoC", formatPower(iod.soc_power_w)),
-            makeDetailRow("FCLK", formatMhz(iod.fclk_mhz)),
-            makeDetailRow("UCLK", formatMhz(iod.uclk_mhz)),
-            makeDetailRow("MEMCLK", formatMhz(s.ram_detail.clock_mhz)),
+            makeDetailRow(t("VDDG IOD"), formatVolt(iod.vddg_v)),
+            makeDetailRow(t("SoC voltage"), formatVolt(iod.soc_voltage_v)),
+            makeDetailRow(t("SoC power"), formatPower(iod.soc_power_w)),
+            makeDetailRow(t("FCLK"), formatMhz(iod.fclk_mhz)),
+            makeDetailRow(t("UCLK"), formatMhz(iod.uclk_mhz)),
+            makeDetailRow(t("MEMCLK"), formatMhz(s.ram_detail.clock_mhz)),
         ];
     }
 
@@ -388,22 +391,22 @@ function cpuDetail(part: CpuPart, s: ComponentStatus): HTMLElement[] {
         cores.length > 0
         ? cores.map((c) =>
         makeDetailRow(
-            `Núcleo ${c.id}`,
+            t("Core {id}", { id: c.id }),
             `${formatGhz(c.clock_mhz)} · ${formatUsage(c.usage_pct)}`
         )
         )
-        : [makeDetailRow("Núcleos", "N/A")];
+        : [makeDetailRow(t("Cores"), "N/A")];
 
         return [
             makeHeading("CCD 1"),
-            makeDetailRow("Temperatura (Tccd1)", formatTemp(ccd.temp_c)),
+            makeDetailRow(t("Temperature (Tccd1)"), formatTemp(ccd.temp_c)),
             makeDetailRow("Vcore", formatVolt(ccd.vcore_v)),
-            makeDetailRow("VDDG CCD", formatVolt(ccd.vddg_v)),
-            makeDetailRow("Potencia núcleos", formatPower(ccd.core_power_w)),
-            makeDetailRow("Reloj medio", formatGhz(ccd.avg_clock_mhz)),
-            makeHeading("Núcleos (GHz · uso)"),
+            makeDetailRow(t("VDDG CCD"), formatVolt(ccd.vddg_v)),
+            makeDetailRow(t("Core power"), formatPower(ccd.core_power_w)),
+            makeDetailRow(t("Average clock"), formatGhz(ccd.avg_clock_mhz)),
+            makeHeading(t("Cores (GHz · usage)")),
             ...coreRows,
-            makeDetailRow("Temp. / voltaje por núcleo", "No disponible"),
+            makeDetailRow(t("Temp. / voltage per core"), t("Not available")),
         ];
     }
 
@@ -412,7 +415,7 @@ function cpuDetail(part: CpuPart, s: ComponentStatus): HTMLElement[] {
 
 export function createCpuView(): PartViewApi {
     return createPartView<CpuPart>({
-        name: "la CPU",
+        name: "CPU",
         classify: classifyCpuPart,
         expected: ["pcb", "iod", "ccd1"],
         summary: cpuSummary,
@@ -454,52 +457,52 @@ function gpuSummary(part: GpuPart, s: ComponentStatus): HTMLElement[] {
         case "pcb":
             return [
                 makeRow("PCB", ""),
-                makeRow("Temp (edge)", formatTemp(s.gpu.temp_c)),
-                makeRow("Uso", formatUsage(s.gpu.usage_pct)),
-                makeRow("Consumo", formatPower(d.board_power_w)),
+                makeRow(t("Temperature (edge)"), formatTemp(s.gpu.temp_c)),
+                makeRow(t("Usage"), formatUsage(s.gpu.usage_pct)),
+                makeRow(t("Board power"), formatPower(d.board_power_w)),
             ];
 
         case "power":
             return [
                 makeRow("Power", ""),
-                makeRow("Consumo", formatPower(d.board_power_w)),
+                makeRow(t("Board power"), formatPower(d.board_power_w)),
             ];
 
         case "core":
             return [
                 makeRow("Core", ""),
-                makeRow("Voltaje", formatVolt(d.core.voltage_v)),
-                makeRow("Frecuencia", formatGhz(d.core.clock_mhz)),
-                makeRow("Temp (junction)", formatTemp(d.core.temp_c)),
+                makeRow(t("Voltage"), formatVolt(d.core.voltage_v)),
+                makeRow(t("Frequency"), formatGhz(d.core.clock_mhz)),
+                makeRow(t("Temperature (junction)"), formatTemp(d.core.temp_c)),
             ];
 
         case "ram":
             return [
                 makeRow("VRAM", ""),
-                makeRow("Frecuencia", formatMhz(effectiveVramMhz(d.vram.clock_mhz))),
-                makeRow("Temp", formatTemp(d.vram.temp_c)),
+                makeRow(t("Frequency"), formatMhz(effectiveVramMhz(d.vram.clock_mhz))),
+                makeRow(t("Temp"), formatTemp(d.vram.temp_c)),
             ];
 
         case "pcie":
             return [
                 makeRow("PCIe", ""),
-                makeRow("Uso", formatUsage(d.pcie.usage_pct)),
-                makeRow("Enlace", formatGenWidth(d.pcie.gen_now, d.pcie.width_now)),
+                makeRow(t("Usage"), formatUsage(d.pcie.usage_pct)),
+                makeRow(t("Link"), formatGenWidth(d.pcie.gen_now, d.pcie.width_now)),
                 makeRow(
-                    "Máx. placa",
+                    t("Board max"),
                     formatGenWidth(d.pcie.board_gen_max, d.pcie.board_width_max)
                 ),
                 makeRow(
-                    "Máx. gráfica",
+                    t("GPU max"),
                     formatGenWidth(d.pcie.gen_max, d.pcie.width_max)
                 ),
             ];
 
         case "hdmi": {
-            const rows: HTMLElement[] = [makeRow("Salidas de vídeo", "")];
+            const rows: HTMLElement[] = [makeRow(t("Video outputs"), "")];
 
             if (d.outputs.length === 0) {
-                rows.push(makeRow("Pantalla", "ninguna conectada"));
+                rows.push(makeRow(t("Display"), t("none connected")));
             } else {
                 for (const o of d.outputs) {
                     rows.push(makeRow(o.kind, o.resolution ?? "N/A"));
@@ -518,62 +521,62 @@ function gpuDetail(part: GpuPart, s: ComponentStatus): HTMLElement[] {
         case "core":
             return [
                 makeHeading("Core"),
-                makeDetailRow("Voltaje", formatVolt(d.core.voltage_v)),
-                makeDetailRow("Frecuencia", formatGhz(d.core.clock_mhz)),
-                makeDetailRow("Temperatura (junction)", formatTemp(d.core.temp_c)),
-                makeDetailRow("Uso", formatUsage(s.gpu.usage_pct)),
+                makeDetailRow(t("Voltage"), formatVolt(d.core.voltage_v)),
+                makeDetailRow(t("Frequency"), formatGhz(d.core.clock_mhz)),
+                makeDetailRow(t("Temperature (junction)"), formatTemp(d.core.temp_c)),
+                makeDetailRow(t("Usage"), formatUsage(s.gpu.usage_pct)),
             ];
 
         case "ram":
             return [
                 makeHeading("VRAM"),
                 makeDetailRow(
-                    "Frecuencia (efectiva)",
+                    t("Effective speed"),
                               formatMhz(effectiveVramMhz(d.vram.clock_mhz))
                 ),
-                makeDetailRow("Reloj base (kernel)", formatMhz(d.vram.clock_mhz)),
-                makeDetailRow("Temperatura", formatTemp(d.vram.temp_c)),
+                makeDetailRow(t("Base clock (kernel)"), formatMhz(d.vram.clock_mhz)),
+                makeDetailRow(t("Temperature"), formatTemp(d.vram.temp_c)),
             ];
 
         case "power":
             return [
                 makeHeading("Power"),
-                makeDetailRow("Consumo de la tarjeta", formatPower(d.board_power_w)),
-                makeDetailRow("Uso", formatUsage(s.gpu.usage_pct)),
+                makeDetailRow(t("Board power"), formatPower(d.board_power_w)),
+                makeDetailRow(t("Usage"), formatUsage(s.gpu.usage_pct)),
             ];
 
         case "pcb":
             return [
                 makeHeading("PCB"),
-                makeDetailRow("Temperatura (edge)", formatTemp(s.gpu.temp_c)),
-                makeDetailRow("Uso", formatUsage(s.gpu.usage_pct)),
-                makeDetailRow("Consumo de la tarjeta", formatPower(d.board_power_w)),
+                makeDetailRow(t("Temperature (edge)"), formatTemp(s.gpu.temp_c)),
+                makeDetailRow(t("Usage"), formatUsage(s.gpu.usage_pct)),
+                makeDetailRow(t("Board power"), formatPower(d.board_power_w)),
             ];
 
         case "pcie":
             return [
                 makeHeading("PCIe"),
-                makeDetailRow("Uso", formatUsage(d.pcie.usage_pct)),
-                makeDetailRow("Tráfico", formatRate(d.pcie.throughput_mbs)),
+                makeDetailRow(t("Usage"), formatUsage(d.pcie.usage_pct)),
+                makeDetailRow(t("Traffic"), formatRate(d.pcie.throughput_mbs)),
                 makeDetailRow(
-                    "Enlace actual",
+                    t("Current link"),
                     formatGenWidth(d.pcie.gen_now, d.pcie.width_now)
                 ),
                 makeDetailRow(
-                    "Máximo de la placa",
+                    t("Board max"),
                     formatGenWidth(d.pcie.board_gen_max, d.pcie.board_width_max)
                 ),
                 makeDetailRow(
-                    "Máximo de la gráfica",
+                    t("GPU max"),
                     formatGenWidth(d.pcie.gen_max, d.pcie.width_max)
                 ),
             ];
 
         case "hdmi": {
-            const rows: HTMLElement[] = [makeHeading("Salidas de vídeo")];
+            const rows: HTMLElement[] = [makeHeading(t("Video outputs"))];
 
             if (d.outputs.length === 0) {
-                rows.push(makeDetailRow("Pantalla", "ninguna conectada"));
+                rows.push(makeDetailRow(t("Display"), t("none connected")));
             } else {
                 for (const o of d.outputs) {
                     rows.push(
@@ -581,7 +584,7 @@ function gpuDetail(part: GpuPart, s: ComponentStatus): HTMLElement[] {
                     );
                 }
 
-                rows.push(makeDetailRow("Resolución", "preferida de cada pantalla"));
+                rows.push(makeDetailRow(t("Resolution"), t("preferred for each display")));
             }
 
             return rows;
@@ -591,7 +594,7 @@ function gpuDetail(part: GpuPart, s: ComponentStatus): HTMLElement[] {
 
 export function createGpuView(): PartViewApi {
     return createPartView<GpuPart>({
-        name: "la GPU",
+        name: "GPU",
         classify: classifyGpuPart,
         expected: ["core", "ram", "power", "pcb", "pcie", "hdmi"],
         summary: gpuSummary,
@@ -649,17 +652,17 @@ function ramSummary(part: RamPart, s: ComponentStatus): HTMLElement[] {
         case "chips":
             return [
                 makeRow("Chips", ""),
-                makeRow("Temp", formatTemp(s.ram.temp_c)),
-                makeRow("Reloj", formatMhz(d.clock_mhz)),
-                makeRow("Efectiva", formatMhz(doubled(d.clock_mhz))),
+                makeRow(t("Temp"), formatTemp(s.ram.temp_c)),
+                makeRow(t("Clock"), formatMhz(d.clock_mhz)),
+                makeRow(t("Effective"), formatMhz(doubled(d.clock_mhz))),
             ];
 
         case "pcb":
             return [
                 makeRow("PCB", ""),
-                makeRow("Uso", formatUsage(s.ram.usage_pct)),
+                makeRow(t("Usage"), formatUsage(s.ram.usage_pct)),
                 makeRow(
-                    "Usada",
+                    t("Used"),
                     typeof d.used_gib === "number" && typeof d.total_gib === "number"
                     ? `${formatGiB(d.used_gib)} / ${formatGiB(d.total_gib)}`
                     : "N/A"
@@ -668,9 +671,9 @@ function ramSummary(part: RamPart, s: ComponentStatus): HTMLElement[] {
 
         case "dimm":
             return [
-                makeRow("Conector DIMM", ""),
-                makeRow("Canales", d.channels ?? "N/A"),
-                makeRow("Módulos", modulesText(s)),
+                makeRow(t("DIMM slot"), ""),
+                makeRow(t("Channels"), d.channels ? t(d.channels) : "N/A"),
+                makeRow(t("Modules"), modulesText(s)),
             ];
     }
 }
@@ -682,47 +685,47 @@ function ramDetail(part: RamPart, s: ComponentStatus): HTMLElement[] {
         case "chips": {
             const temps: HTMLElement[] =
             d.module_temps_c.length > 0
-            ? d.module_temps_c.map((t, i) =>
-            makeDetailRow(`Temperatura sensor ${i + 1}`, formatTemp(t))
+            ? d.module_temps_c.map((temp, i) =>
+            makeDetailRow(t("Temperature sensor {n}", { n: i + 1 }), formatTemp(temp))
             )
-            : [makeDetailRow("Temperatura", "N/A")];
+            : [makeDetailRow(t("Temperature"), "N/A")];
 
             return [
                 makeHeading("Chips"),
                 ...temps,
-                makeDetailRow("Reloj", formatMhz(d.clock_mhz)),
-                makeDetailRow("Velocidad efectiva (x2)", formatMhz(doubled(d.clock_mhz))),
+                makeDetailRow(t("Clock"), formatMhz(d.clock_mhz)),
+                makeDetailRow(t("Effective speed (x2)"), formatMhz(doubled(d.clock_mhz))),
             ];
         }
 
         case "pcb":
             return [
                 makeHeading("PCB"),
-                makeDetailRow("Uso", formatUsage(s.ram.usage_pct)),
-                makeDetailRow("Usada", formatGiB(d.used_gib)),
-                makeDetailRow("Total", formatGiB(d.total_gib)),
+                makeDetailRow(t("Usage"), formatUsage(s.ram.usage_pct)),
+                makeDetailRow(t("Used"), formatGiB(d.used_gib)),
+                makeDetailRow(t("Total"), formatGiB(d.total_gib)),
             ];
 
         case "dimm": {
             const rows: HTMLElement[] = [
-                makeHeading("Conector DIMM"),
-                makeDetailRow("Canales", d.channels ?? "N/A"),
-                makeDetailRow("Módulos", modulesText(s)),
+                makeHeading(t("DIMM slot")),
+                makeDetailRow(t("Channels"), d.channels ? t(d.channels) : "N/A"),
+                makeDetailRow(t("Modules"), modulesText(s)),
             ];
 
             for (const m of d.modules) {
                 const parts = [
                     typeof m.size_gb === "number" ? `${m.size_gb.toFixed(0)} GB` : null,
                     typeof m.speed_mts === "number" ? `${m.speed_mts} MT/s` : null,
-                    m.channel ? `canal ${m.channel}` : null,
+                    m.channel ? t("channel {n}", { n: m.channel }) : null,
                 ].filter((x): x is string => x !== null);
 
-                rows.push(makeDetailRow(m.slot || "Módulo", parts.join(" · ") || "N/A"));
+                rows.push(makeDetailRow(m.slot || t("Module"), parts.join(" · ") || "N/A"));
             }
 
             if (d.channels === null) {
                 rows.push(
-                    makeDetailRow("Nota", "El canal requiere permiso de lectura a la tabla DMI")
+                    makeDetailRow(t("Note"), t("Channel requires read permission to the DMI table"))
                 );
             }
 
@@ -733,7 +736,7 @@ function ramDetail(part: RamPart, s: ComponentStatus): HTMLElement[] {
 
 export function createRamView(): PartViewApi {
     return createPartView<RamPart>({
-        name: "la RAM",
+        name: "RAM",
         classify: classifyRamPart,
         // Los 8 chips se agrupan en una sola etiqueta
         merge: ["chips"],
@@ -791,36 +794,36 @@ function nvmeSummary(part: NvmePart, s: ComponentStatus): HTMLElement[] {
     switch (part) {
         case "controller":
             return [
-                makeRow("Controladora", ""),
-                makeRow("Temp", formatTemp(n.temp_c)),
-                makeRow("Uso", formatUsage(n.busy_pct)),
+                makeRow(t("Controller"), ""),
+                makeRow(t("Temp"), formatTemp(n.temp_c)),
+                makeRow(t("Usage"), formatUsage(n.busy_pct)),
             ];
 
         case "nand1":
-            return [makeRow("NAND 1", ""), makeRow("Lectura", formatRate(n.read_mbs))];
+            return [makeRow("NAND 1", ""), makeRow(t("Read"), formatRate(n.read_mbs))];
 
         case "nand2":
-            return [makeRow("NAND 2", ""), makeRow("Escritura", formatRate(n.write_mbs))];
+            return [makeRow("NAND 2", ""), makeRow(t("Write"), formatRate(n.write_mbs))];
 
         case "dram":
-            return [makeRow("Memoria DRAM", ""), makeRow("Datos", "no disponibles")];
+            return [makeRow(t("DRAM memory"), ""), makeRow(t("Data"), t("not available"))];
 
         case "m2":
             return [
                 makeRow("M.2", ""),
-                makeRow("Enlace", formatGenWidth(n.pcie.gen_now, n.pcie.width_now)),
+                makeRow(t("Link"), formatGenWidth(n.pcie.gen_now, n.pcie.width_now)),
                 makeRow(
-                    "Máx. placa",
+                    t("Board max"),
                     formatGenWidth(n.pcie.board_gen_max, n.pcie.board_width_max)
                 ),
-                makeRow("Máx. disco", formatGenWidth(n.pcie.gen_max, n.pcie.width_max)),
+                makeRow(t("Drive max"), formatGenWidth(n.pcie.gen_max, n.pcie.width_max)),
             ];
 
         case "pcb":
             return [
                 makeRow("PCB", ""),
-                makeRow("Modelo", n.model ?? "N/A"),
-                makeRow("Capacidad", formatGB(n.capacity_gb)),
+                makeRow(t("Model"), n.model ?? "N/A"),
+                makeRow(t("Capacity"), formatGB(n.capacity_gb)),
             ];
     }
 }
@@ -831,40 +834,40 @@ function nvmeDetail(part: NvmePart, s: ComponentStatus): HTMLElement[] {
     switch (part) {
         case "controller":
             return [
-                makeHeading("Controladora"),
-                makeDetailRow("Temperatura", formatTemp(n.temp_c)),
-                makeDetailRow("Uso", formatUsage(n.busy_pct)),
+                makeHeading(t("Controller")),
+                makeDetailRow(t("Temperature"), formatTemp(n.temp_c)),
+                makeDetailRow(t("Usage"), formatUsage(n.busy_pct)),
             ];
 
         case "nand1":
         case "nand2":
             return [
                 makeHeading(part === "nand1" ? "NAND 1" : "NAND 2"),
-                makeDetailRow("Lectura", formatRate(n.read_mbs)),
-                makeDetailRow("Escritura", formatRate(n.write_mbs)),
-                makeDetailRow("Ocupación", formatUsage(n.busy_pct)),
-                makeDetailRow("Capacidad del disco", formatGB(n.capacity_gb)),
+                makeDetailRow(t("Read"), formatRate(n.read_mbs)),
+                makeDetailRow(t("Write"), formatRate(n.write_mbs)),
+                makeDetailRow(t("Busy"), formatUsage(n.busy_pct)),
+                makeDetailRow(t("Drive capacity"), formatGB(n.capacity_gb)),
             ];
 
         case "dram":
             return [
-                makeHeading("Memoria DRAM"),
-                makeDetailRow("Datos", "el disco no los expone"),
+                makeHeading(t("DRAM memory")),
+                makeDetailRow(t("Data"), t("not exposed by the drive")),
             ];
 
         case "m2":
             return [
                 makeHeading("M.2"),
                 makeDetailRow(
-                    "Enlace actual",
+                    t("Current link"),
                     formatGenWidth(n.pcie.gen_now, n.pcie.width_now)
                 ),
                 makeDetailRow(
-                    "Máximo de la placa",
+                    t("Board max"),
                     formatGenWidth(n.pcie.board_gen_max, n.pcie.board_width_max)
                 ),
                 makeDetailRow(
-                    "Máximo del disco",
+                    t("Drive max"),
                     formatGenWidth(n.pcie.gen_max, n.pcie.width_max)
                 ),
             ];
@@ -872,16 +875,16 @@ function nvmeDetail(part: NvmePart, s: ComponentStatus): HTMLElement[] {
         case "pcb":
             return [
                 makeHeading("PCB"),
-                makeDetailRow("Modelo", n.model ?? "N/A"),
-                makeDetailRow("Capacidad", formatGB(n.capacity_gb)),
-                makeDetailRow("Temperatura", formatTemp(n.temp_c)),
+                makeDetailRow(t("Model"), n.model ?? "N/A"),
+                makeDetailRow(t("Capacity"), formatGB(n.capacity_gb)),
+                makeDetailRow(t("Temperature"), formatTemp(n.temp_c)),
             ];
     }
 }
 
 export function createNvmeView(): PartViewApi {
     return createPartView<NvmePart>({
-        name: "el NVMe",
+        name: "NVMe",
         classify: classifyNvmePart,
         expected: ["controller", "m2", "dram", "nand1", "nand2", "pcb"],
         summary: nvmeSummary,

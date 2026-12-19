@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { onLanguageChange, t } from "./i18n";
 
 export type Tier = "verified" | "experimental" | "unsupported";
 
@@ -16,23 +17,22 @@ export interface Support {
     umc: Tier;
 }
 
-/// null si no se ejecuta dentro de Tauri o falla la consulta
 export async function loadSupport(): Promise<Support | null> {
     if (!("__TAURI_INTERNALS__" in window)) return null;
 
     try {
         return await invoke<Support>("get_support");
     } catch (error) {
-        console.error("No se pudo consultar el soporte del equipo:", error);
+        console.error("Could not query system support:", error);
         return null;
     }
 }
 
 export function describeCpu(s: Support): string {
     const parts = [
-        s.cpu_name ?? "CPU desconocida",
-        `familia ${s.family ?? "?"}`,
-        `modelo ${s.model ?? "?"}`,
+        s.cpu_name ?? t("Unknown CPU"),
+        t("family {n}", { n: s.family ?? "?" }),
+        t("model {n}", { n: s.model ?? "?" }),
     ];
 
     if (s.generation) parts.push(s.generation);
@@ -40,67 +40,66 @@ export function describeCpu(s: Support): string {
     return parts.join(", ");
 }
 
-/// Por qué no se leen los timings en este equipo
 export function umcReason(s: Support): string {
     if (!s.vendor_amd) {
-        return "esta app está pensada para procesadores AMD Ryzen.";
+        return t("this app is designed for AMD Ryzen processors.");
     }
 
     if (!s.smu_loaded) {
-        return "falta el módulo ryzen_smu, necesario para leer los registros del controlador de memoria.";
+        return t("the ryzen_smu module is missing, required to read memory controller registers.");
     }
 
     if (s.ddr4 === false) {
-        return "los timings de DDR5 (Ryzen 7000 y 9000) todavía no están implementados.";
+        return t("DDR5 timings (Ryzen 7000 and 9000) are not implemented yet.");
     }
 
     if (s.ddr4 === null) {
-        return "no se ha detectado el tipo de memoria (¿está cargado el módulo ee1004?).";
+        return t("memory type was not detected (is the ee1004 module loaded?).");
     }
 
-    return "esta generación de procesador todavía no está soportada.";
+    return t("this CPU generation is not supported yet.");
 }
 
-/// Avisos que se muestran arriba de la vista avanzada
 function notices(s: Support): string[] {
     const list: string[] = [];
 
     if (!s.vendor_amd) {
         list.push(
-            "Esta app está pensada para procesadores AMD Ryzen. En tu equipo solo funcionan los sensores genéricos del sistema."
+            t("This app is designed for AMD Ryzen processors. On your system only generic system sensors work.")
         );
         return list;
     }
 
     if (!s.verified_cpu) {
         list.push(
-            `Compatibilidad experimental: la app solo se ha comprobado en Ryzen 5000 "Vermeer" (familia 25, modelo 33). Tu equipo: ${describeCpu(s)}. Los sensores genéricos (temperaturas, uso, relojes, GPU, NVMe y RAM) funcionan en cualquier Ryzen, pero lo que depende del procesador puede mostrar valores incorrectos.`
+            t("Experimental compatibility: the app has only been tested on Ryzen 5000 \"Vermeer\" (family 25, model 33). Your system: {cpu}. Generic sensors (temperatures, usage, clocks, GPU, NVMe and RAM) work on any Ryzen, but CPU-dependent values may be incorrect.", {
+                cpu: describeCpu(s),
+            })
         );
     }
 
     if (!s.smu_loaded) {
         list.push(
-            "El módulo ryzen_smu no está cargado: sin él no hay límites PBO, voltajes del Ryzen ni timings de memoria."
+            t("The ryzen_smu module is not loaded: without it there are no PBO limits, Ryzen voltages or memory timings.")
         );
     } else if (s.pm === "unsupported") {
         const version =
         s.pm_version === null
-        ? "desconocida"
+        ? t("unknown")
         : `0x${s.pm_version.toString(16).toUpperCase()}`;
 
         list.push(
-            `Tu procesador usa una tabla PM de versión ${version}, que todavía no está soportada: no se muestran límites, voltajes ni potencias del Ryzen. Puedes ayudar a añadirla (consulta el README del proyecto).`
+            t("Your processor uses PM table version {version}, which is not supported yet: Ryzen limits, voltages and power are not shown. You can help add it (see the project README).", { version })
         );
     }
 
     if (s.smu_loaded && s.umc === "unsupported") {
-        list.push(`Timings de memoria no disponibles: ${umcReason(s)}`);
+        list.push(t("Memory timings unavailable: {reason}", { reason: umcReason(s) }));
     }
 
     return list;
 }
 
-/// Aviso al principio de la vista avanzada si algo no está verificado en este equipo
 export function createSupportBanner(): void {
     const root = document.getElementById("adv-root");
 
@@ -118,15 +117,17 @@ export function createSupportBanner(): void {
         lineHeight: "1.5",
     });
 
-    // Justo debajo de la barra superior
     root.insertBefore(banner, root.children[1] ?? null);
 
-    void loadSupport().then((s) => {
-        if (!s) return;
+    let latest: Support | null = null;
 
+    function render(s: Support) {
         const list = notices(s);
 
-        if (list.length === 0) return;
+        if (list.length === 0) {
+            banner.style.display = "none";
+            return;
+        }
 
         banner.replaceChildren(
             ...list.map((text) => {
@@ -138,5 +139,16 @@ export function createSupportBanner(): void {
         );
 
         banner.style.display = "";
+    }
+
+    void loadSupport().then((s) => {
+        if (!s) return;
+
+        latest = s;
+        render(s);
+    });
+
+    onLanguageChange(() => {
+        if (latest) render(latest);
     });
 }

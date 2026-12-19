@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { loadSupport } from "./support";
+import { onLanguageChange, t } from "./i18n";
 
 interface SetupItem {
     id: string;
@@ -7,8 +8,6 @@ interface SetupItem {
     ok: boolean;
 }
 
-/// Aviso con botón «Instalar o actualizar componentes del sistema».
-/// Solo aparece en procesadores AMD y si falta o está desactualizado algo.
 export function createSetupBanner(): void {
     const root = document.getElementById("adv-root");
 
@@ -26,31 +25,40 @@ export function createSetupBanner(): void {
         lineHeight: "1.5",
     });
 
-    // Justo debajo de la barra superior
     root.insertBefore(box, root.children[1] ?? null);
 
+    let lastItems: SetupItem[] = [];
+    let lastOutput: string | undefined;
+    let lastFailed = false;
+    let visible = false;
+
     function render(items: SetupItem[], output?: string, failed = false) {
+        lastItems = items;
+        lastOutput = output;
+        lastFailed = failed;
+        visible = true;
+
         const nodes: HTMLElement[] = [];
 
         const title = document.createElement("div");
         title.style.fontWeight = "bold";
-        title.textContent = "Componentes del sistema";
+        title.textContent = t("System components");
         nodes.push(title);
 
         for (const item of items) {
             const row = document.createElement("div");
-            row.textContent = `${item.ok ? "✔" : "✘"} ${item.label}`;
+            row.textContent = `${item.ok ? "✔" : "✘"} ${t(item.label)}`;
             row.style.opacity = item.ok ? "0.7" : "1";
             nodes.push(row);
         }
 
         const button = document.createElement("button");
-        button.textContent = "Instalar o actualizar componentes del sistema";
+        button.textContent = t("Install or update system components");
         button.style.margin = "8px 0 4px";
 
         button.addEventListener("click", async () => {
             button.disabled = true;
-            button.textContent = "Esperando autorización... (puede tardar un minuto)";
+            button.textContent = t("Waiting for authorization... (may take a minute)");
 
             try {
                 const text = await invoke<string>("run_setup");
@@ -64,8 +72,7 @@ export function createSetupBanner(): void {
 
         const hint = document.createElement("div");
         hint.style.opacity = "0.6";
-        hint.textContent =
-        "Si no aparece la ventana de contraseña, ejecútalo a mano en una terminal:  sudo ./Silicon-Twin.AppImage --setup";
+        hint.textContent = t("If the password window does not appear, run it manually in a terminal:  sudo ./Silicon-Twin.AppImage --setup");
         nodes.push(hint);
 
         if (output) {
@@ -89,6 +96,7 @@ export function createSetupBanner(): void {
         const support = await loadSupport();
 
         if (!support || !support.vendor_amd) {
+            visible = false;
             box.style.display = "none";
             return;
         }
@@ -98,18 +106,22 @@ export function createSetupBanner(): void {
         try {
             items = await invoke<SetupItem[]>("get_setup_status");
         } catch (error) {
-            console.error("No se pudo consultar el estado de la instalación:", error);
+            console.error("Could not query installation status:", error);
             return;
         }
 
-        // Si todo está al día, solo se muestra el resultado de una instalación recién hecha
         if (items.every((i) => i.ok) && !output) {
+            visible = false;
             box.style.display = "none";
             return;
         }
 
         render(items, output, failed);
     }
+
+    onLanguageChange(() => {
+        if (visible) render(lastItems, lastOutput, lastFailed);
+    });
 
     void refresh();
 }

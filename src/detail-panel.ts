@@ -10,6 +10,7 @@ import {
                                 formatGiB,
                                     type ComponentStatus,
 } from "./sensors";
+import { onLanguageChange, t } from "./i18n";
 
 type Row = [string, string];
 interface Section {
@@ -38,27 +39,27 @@ function sectionsFor(key: string, s: ComponentStatus): Section[] {
             cores.length > 0
             ? cores.map(
                 (c): Row => [
-                    `Núcleo ${c.id}`,
+                    t("Core {id}", { id: c.id }),
                     `${formatGhz(c.clock_mhz)} · ${formatUsage(c.usage_pct)}`,
                 ]
             )
-            : [["Núcleos", "N/A"]];
+            : [[t("Cores"), "N/A"]];
 
             return [
                 {
-                    title: "CCD 1",
+                    title: t("CCD 1"),
                     rows: [
-                        ["Temperatura (Tccd1)", formatTemp(ccd.temp_c)],
-                        ["Vcore (telemetría)", formatVolt(ccd.vcore_v)],
-                        ["VDDG CCD", formatVolt(ccd.vddg_v)],
-                        ["Potencia núcleos", formatPower(ccd.core_power_w)],
-                        ["Reloj medio", formatGhz(ccd.avg_clock_mhz)],
+                        [t("Temperature (Tccd1)"), formatTemp(ccd.temp_c)],
+                        [t("Vcore (telemetry)"), formatVolt(ccd.vcore_v)],
+                        [t("VDDG CCD"), formatVolt(ccd.vddg_v)],
+                        [t("Core power"), formatPower(ccd.core_power_w)],
+                        [t("Average clock"), formatGhz(ccd.avg_clock_mhz)],
                     ],
                 },
-                { title: "Núcleos (GHz · uso)", rows: coreRows },
+                { title: t("Cores (GHz · usage)"), rows: coreRows },
                 {
-                    title: "Por núcleo",
-                    rows: [["Temp. / voltaje", "No disponible"]],
+                    title: t("Per core"),
+                    rows: [[t("Temp. / voltage"), t("Not available")]],
                 },
             ];
         }
@@ -67,25 +68,25 @@ function sectionsFor(key: string, s: ComponentStatus): Section[] {
             const d = s.gpu_detail;
             return [
                 {
-                    title: "Tarjeta",
+                    title: t("Card"),
                     rows: [
-                        ["Consumo", formatPower(d.board_power_w)],
-                        ["Uso", formatUsage(s.gpu.usage_pct)],
+                        [t("Board power"), formatPower(d.board_power_w)],
+                        [t("Usage"), formatUsage(s.gpu.usage_pct)],
                     ],
                 },
                 {
-                    title: "Core",
+                    title: t("Core"),
                     rows: [
-                        ["Voltaje", formatVolt(d.core.voltage_v)],
-                        ["Frecuencia", formatGhz(d.core.clock_mhz)],
-                        ["Temperatura (junction)", formatTemp(d.core.temp_c)],
+                        [t("Voltage"), formatVolt(d.core.voltage_v)],
+                        [t("Frequency"), formatGhz(d.core.clock_mhz)],
+                        [t("Temperature (junction)"), formatTemp(d.core.temp_c)],
                     ],
                 },
                 {
-                    title: "VRAM",
+                    title: t("VRAM"),
                     rows: [
-                        ["Frecuencia", formatMhz(d.vram.clock_mhz)],
-                        ["Temperatura", formatTemp(d.vram.temp_c)],
+                        [t("Frequency"), formatMhz(d.vram.clock_mhz)],
+                        [t("Temperature"), formatTemp(d.vram.temp_c)],
                     ],
                 },
             ];
@@ -104,21 +105,21 @@ function sectionsFor(key: string, s: ComponentStatus): Section[] {
             const modules: Row[] =
             d.module_temps_c.length > 0
             ? d.module_temps_c.map(
-                (t, i): Row => [`Sensor ${i + 1}`, formatTemp(t)]
+                (temp, i): Row => [t("Sensor {n}", { n: i + 1 }), formatTemp(temp)]
             )
-            : [["Sensores", "N/A"]];
+            : [[t("Sensors"), "N/A"]];
 
             return [
                 {
-                    title: "Memoria",
+                    title: t("Memory"),
                     rows: [
-                        ["Reloj", formatMhz(d.clock_mhz)],
-                        ["Velocidad efectiva (x2)", effective],
-                        ["Uso", formatUsage(s.ram.usage_pct)],
-                        ["Usada", used],
+                        [t("Clock"), formatMhz(d.clock_mhz)],
+                        [t("Effective speed (x2)"), effective],
+                        [t("Usage"), formatUsage(s.ram.usage_pct)],
+                        [t("Used"), used],
                     ],
                 },
-                { title: "Temperatura", rows: modules },
+                { title: t("Temperature"), rows: modules },
             ];
         }
 
@@ -126,12 +127,12 @@ function sectionsFor(key: string, s: ComponentStatus): Section[] {
             const n = s.nvme;
             return [
                 {
-                    title: "Disco",
+                    title: t("Drive"),
                     rows: [
-                        ["Temperatura", formatTemp(n.temp_c)],
-                        ["Lectura", formatRate(n.read_mbs)],
-                        ["Escritura", formatRate(n.write_mbs)],
-                        ["Ocupación", formatUsage(n.busy_pct)],
+                        [t("Temperature"), formatTemp(n.temp_c)],
+                        [t("Read"), formatRate(n.read_mbs)],
+                        [t("Write"), formatRate(n.write_mbs)],
+                        [t("Busy"), formatUsage(n.busy_pct)],
                     ],
                 },
             ];
@@ -168,12 +169,12 @@ export function createDetailPanel(): DetailPanel {
         minWidth: "260px",
         padding: "10px 14px",
         background: "rgba(0, 0, 0, 0.75)",
-                  color: "#fff",
-                  font: "13px/1.5 system-ui, sans-serif",
-                  borderRadius: "8px",
-                  pointerEvents: "none",
-                  zIndex: "10",
-                  display: "none",
+        color: "#fff",
+        font: "13px/1.5 system-ui, sans-serif",
+        borderRadius: "8px",
+        pointerEvents: "none",
+        zIndex: "10",
+        display: "none",
     });
 
     document.body.appendChild(panel);
@@ -185,7 +186,7 @@ export function createDetailPanel(): DetailPanel {
         if (!active || !latest) return;
 
         const title = document.createElement("div");
-        title.textContent = TITLES[active] ?? active;
+        title.textContent = t(TITLES[active] ?? active);
         title.style.fontSize = "16px";
         title.style.fontWeight = "bold";
         title.style.marginBottom = "6px";
@@ -212,6 +213,8 @@ export function createDetailPanel(): DetailPanel {
         latest = status;
         render();
     });
+
+    onLanguageChange(render);
 
     return {
         show(component) {
