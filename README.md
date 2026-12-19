@@ -1,3 +1,4 @@
+
 # Silicon Twin UI
 
 A lightweight, native hardware monitor and telemetry tool for Linux built with **Tauri**, **Rust**, and **TypeScript**. It combines live system sensors and AMD memory register decoding with an interactive 3D model of your components.
@@ -20,16 +21,16 @@ A lightweight, native hardware monitor and telemetry tool for Linux built with *
 ### 1. Install System Dependencies
 
 - **Arch Linux / CachyOS / Manjaro:**
-```bash
+
 sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl appmenu-gtk-module libappindicator-gtk3 librsvg rust nodejs npm
 
-• Ubuntu / Debian / Linux Mint:
-bash
+- ** Ubuntu / Debian / Linux Mint:**
+
 sudo apt update && sudo apt install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev nodejs npm
 curl --proto '=https' --tlsv1.2 -sSf https://rustup.rs | sh
 
-• Fedora / RHEL:
-bash
+- **Fedora / RHEL:**
+
 sudo dnf install -y webkit2gtk4.1-devel openssl-devel curl wget file libappindicator-gtk3-devel librsvg2-devel libxdo-devel rust cargo nodejs npm
 
 
