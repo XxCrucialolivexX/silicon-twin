@@ -1,29 +1,4 @@
-# Build artifacts
+node_modules/
+src-tauri/target/
 dist/
 build/
-src-tauri/target/
-
-# Package files
-*.AppImage
-*.deb
-*.rpm
-*.dmg
-*.msi
-*.exe
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs
-*.log
-
-# Environment
-.env
-.env.local
