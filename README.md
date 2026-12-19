@@ -37,8 +37,6 @@ sudo dnf install -y webkit2gtk4.1-devel openssl-devel curl wget file libappindic
 
 1. Download the project from GitHub by clicking Code -> Download ZIP and extracting it into your Downloads folder (silicon-twin-main), or clone it via terminal:
 
-git clone https://github.com
-
 2. Open your terminal inside the extracted folder (~/Downloads/silicon-twin-main or ~/Downloads/silicon-twin-main) and run:
 bash
 cd ~/Downloads/silicon-twin-main
