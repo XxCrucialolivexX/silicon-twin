@@ -17,11 +17,14 @@ A lightweight, native hardware monitor and telemetry tool for Linux built with *
 
 ## How to Install
 (this is in english, change "Downloads" to your language)
+First make sure your system has these development tools installed before building: webkit2gtk-4.1, rust, cargo, nodejs, npm, librsvg, and libappindicator-gtk3.
+Download the ZIP archive from GitHub and extract it so you get the silicon-twin-main folder inside your Downloads directory. Then open your terminal and run these instructions:
+
 mv ~/Downloads/silicon-twin-main ~/silicon-twin-main && \
       cd ~/silicon-twin-main && \
       npm install && \
       npm run tauri build && \
-      mkdir -p ~/.local/bin ~/.local/share/applications ~/Escritorio && \
+      mkdir -p ~/.local/bin ~/.local/share/applications ~/Desktop && \
       cp ~/silicon-twin-main/src-tauri/target/release/silicon-twin-ui ~/.local/bin/silicon-twin-ui && \
       chmod +x ~/.local/bin/silicon-twin-ui
 
