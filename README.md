@@ -16,8 +16,8 @@ A lightweight, native hardware monitor and telemetry tool for Linux built with *
 ---
 
 ## How to Install
-~
-❯ mv ~/Descargas/silicon-twin-main ~/silicon-twin-main && \
+(this is in english, change "Downloads" to your language)
+mv ~/Downloads/silicon-twin-main ~/silicon-twin-main && \
       cd ~/silicon-twin-main && \
       npm install && \
       npm run tauri build && \
