@@ -16,20 +16,31 @@ A lightweight, native hardware monitor and telemetry tool for Linux built with *
 ---
 
 ## How to Install
-(this is in english, change "Downloads" to your language)
+
+### Option 1: Universal AppImage (Recommended)
+Works on any Linux distribution without installing dependencies or compiling:
+
+1. Download the `.AppImage` file from the **[Releases](../../releases)** page.
+2. Make it executable and run it:
+   
+   chmod +x silicon-twin-ui_*.AppImage
+   ./silicon-twin-ui_*.AppImage
+
+
+Option 2: Build from Source
+
 First make sure your system has these development tools installed before building: webkit2gtk-4.1, rust, cargo, nodejs, npm, librsvg, and libappindicator-gtk3.
-Download the ZIP archive from GitHub and extract it so you get the silicon-twin-main folder inside your Downloads directory. Then open your terminal and run these instructions:
-
+Download the ZIP archive from GitHub and extract it so you get the silicon-twin-main folder inside your Downloads directory (change Downloads to match your system language). Then open your terminal and run:
+bash
 mv ~/Downloads/silicon-twin-main ~/silicon-twin-main && \
-      cd ~/silicon-twin-main && \
-      npm install && \
-      npm run tauri build && \
-      mkdir -p ~/.local/bin ~/.local/share/applications ~/Desktop && \
-      cp ~/silicon-twin-main/src-tauri/target/release/silicon-twin-ui ~/.local/bin/silicon-twin-ui && \
-      chmod +x ~/.local/bin/silicon-twin-ui
+cd ~/silicon-twin-main && \
+npm install && \
+npm run tauri build && \
+mkdir -p ~/.local/bin ~/.local/share/applications ~/Desktop && \
+cp ~/silicon-twin-main/src-tauri/target/release/silicon-twin-ui ~/.local/bin/silicon-twin-ui && \
+chmod +x ~/.local/bin/silicon-twin-ui
 
-(Note: Load the msr kernel module with sudo modprobe msr if low-level memory timings or CPU telemetry registers require elevated access.)
-Sorry that this is not a professional installation yet — I haven't managed to get a working installer packaged, so for now this is the only way to run it. Anyone who wants to help improve it is always welcome!
+Note: Load the msr kernel module with sudo modprobe msr if low-level memory timings or CPU telemetry registers require elevated access.
 
 License
 
