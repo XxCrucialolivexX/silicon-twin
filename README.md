@@ -20,12 +20,8 @@ A lightweight, native hardware monitor and telemetry tool for Linux built with *
 ### Option 1: Universal AppImage (Recommended)
 Works on any Linux distribution without installing dependencies or compiling:
 
-1. Download the `.AppImage` file from the **[Releases](../../releases)** page.
-2. Make it executable and run it:
-   
-   chmod +x silicon-twin-ui_*.AppImage
-   ./silicon-twin-ui_*.AppImage
-
+1. Download the `.AppImage` file from the releasses page
+2. just double click...
 
 Option 2: Build from Source
 
